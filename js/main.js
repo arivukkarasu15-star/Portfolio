@@ -5,10 +5,46 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
   initNavbar();
   initProjects();
   initScrollTop();
 });
+
+function initTheme() {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(theme, persist = true) {
+    const isLight = theme === 'light';
+    root.dataset.theme = isLight ? 'light' : 'dark';
+
+    if (toggle) {
+      const nextTheme = isLight ? 'dark' : 'light';
+      const label = `Switch to ${nextTheme} theme`;
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+      toggle.setAttribute('aria-pressed', String(!isLight));
+      const text = toggle.querySelector('.theme-toggle-label');
+      if (text) text.textContent = isLight ? 'Dark' : 'Light';
+    }
+
+    if (themeColor) themeColor.setAttribute('content', isLight ? '#e2e6eb' : '#090a0f');
+    if (persist) {
+      try {
+        localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
+      } catch (_) {
+        // The current page still switches themes when storage is unavailable.
+      }
+    }
+  }
+
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+  toggle?.addEventListener('click', () => {
+    applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+  });
+}
 
 /* -------------------------------------------------------------------------
    1. NAVBAR & SCROLL SPY
@@ -73,10 +109,23 @@ function initNavbar() {
 
   // Handle click on nav links: immediately highlight the clicked link
   navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (event) => {
       const href = link.getAttribute('href');
       if (href && href.startsWith('#')) {
+        const target = document.getElementById(href.substring(1));
         setActiveLink(href.substring(1));
+
+        if (target && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+          event.preventDefault();
+          if (window.location.hash !== href) {
+            window.history.pushState(null, '', href);
+          }
+
+          const headerHeight = navbar?.getBoundingClientRect().height || 0;
+          const top = window.scrollY + target.getBoundingClientRect().top - headerHeight - 12;
+          const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+          window.scrollTo({ top: Math.max(0, top), behavior });
+        }
       }
     });
   });

@@ -19,7 +19,7 @@ const portfolioData = {
     linkedinUrl: "https://linkedin.com/in/arivukkarasu-star",
     linkedinUser: "arivukkarasu-star",
     resumePath: "assets/resume.pdf",
-    profileImage: "assets/profile.jpg"
+    profileImage: "assets/profile-new.webp"
   },
 
   about: {
@@ -198,7 +198,7 @@ const portfolioData = {
     },
     {
       id: "phoenix-softech-intern",
-      role: "Data Science Intern",
+      role: "Python & Data Science Intern",
       company: "Phoenix Softech",
       duration: "02/2025 – 03/2025",
       location: "Madurai",

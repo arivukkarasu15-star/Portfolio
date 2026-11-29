@@ -10,7 +10,16 @@
   <meta name="description" content="Portfolio of Arivukkarasu K, a Python Full Stack Developer building web applications with Python, Django, FastAPI, Flask, SQL, HTML, CSS, JavaScript, and Docker.">
   <meta name="keywords" content="Arivukkarasu K, Python Full Stack Developer, Django, FastAPI, Flask, SQL, PostgreSQL, HTML, CSS, JavaScript, Machine Learning, Portfolio">
   <meta name="author" content="Arivukkarasu K">
-  <meta name="theme-color" content="#090a0f">
+  <meta name="theme-color" content="#e2e6eb">
+
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('portfolio-theme');
+      document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+    } catch (_) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  </script>
 
   <!-- Open Graph / Social Media -->
   <meta property="og:type" content="website">
@@ -20,6 +29,7 @@
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" as="image" href="assets/profile-new.webp" type="image/webp" fetchpriority="high">
 
   <!-- Google Fonts (Inter & JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +37,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Custom Modern Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=laptop-type-modal-blur4-20261115">
+  <link rel="stylesheet" href="css/style.css?v=portrait-static-v38-20261130">
 </head>
 <body class="bg-grid">
 
@@ -44,7 +54,13 @@
         <a href="#projects" class="nav-link" draggable="false">Projects</a>
         <a href="#experience" class="nav-link" draggable="false">Experience</a>
       </nav>
-
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+          <span class="theme-toggle-label">Dark</span>
+        </button>
+      </div>
     </div>
 
     <!-- Mobile Navigation Drawer -->
@@ -133,7 +149,10 @@
             
             <!-- Image Frame -->
             <div class="hero-photo-frame">
-              <img src="assets/profile.jpg" alt="Arivukkarasu K" class="hero-large-photo">
+              <picture>
+                <source srcset="assets/profile-new.webp" type="image/webp">
+                <img src="assets/profile-new.png" alt="Arivukkarasu K" class="hero-large-photo" width="1151" height="1367" fetchpriority="high" decoding="async">
+              </picture>
 
               <!-- Location badge stays attached to the lower edge of the photo. -->
               <div class="portrait-badge-bottom" style="justify-content:center; gap:0.5rem;">
@@ -583,7 +602,7 @@
           <div class="timeline-card">
             <div class="timeline-header">
               <div>
-                <h3 class="timeline-role">Data Science Intern</h3>
+                <h3 class="timeline-role">Python &amp; Data Science Intern</h3>
                 <div class="timeline-company">Phoenix Softech • Madurai</div>
               </div>
               <span class="timeline-date-badge">Feb 2025 – Mar 2025</span>
@@ -701,7 +720,7 @@
 
 
   <!-- Scripts -->
-  <script src="js/data.js?v=projects-full-redesign-v15-20261110"></script>
-  <script src="js/main.js?v=all-project-titles-highlight-20261110"></script>
+  <script src="js/data.js?v=optimized-portrait-v1-20261130"></script>
+  <script src="js/main.js?v=header-anchor-navigation-v19-20261129"></script>
 </body>
 </html>
