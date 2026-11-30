@@ -117,6 +117,7 @@ function initNavbar() {
   let wheelAnimationFrame = 0;
   let wheelNavigationActive = false;
   let wheelCooldownUntil = 0;
+  let wheelLastDirection = 0;
 
   // Handle click on nav links: immediately highlight the clicked link
   navLinks.forEach((link) => {
@@ -132,6 +133,7 @@ function initNavbar() {
           wheelAnimationFrame = 0;
           wheelNavigationActive = false;
           wheelCooldownUntil = 0;
+          wheelLastDirection = 0;
           if (window.location.hash !== href) {
             window.history.pushState(null, '', href);
           }
@@ -157,22 +159,39 @@ function initNavbar() {
     const eventTarget = event.target instanceof Element ? event.target : null;
     if (eventTarget?.closest('input, textarea, select, [contenteditable="true"], .modal-card, #projectModal, .mobile-menu')) return;
 
-    if (wheelNavigationActive || performance.now() < wheelCooldownUntil) {
+    const direction = Math.sign(wheelDelta);
+    if (wheelNavigationActive) {
       event.preventDefault();
       // Treat all momentum events from one physical wheel gesture as one step.
       wheelCooldownUntil = performance.now() + 360;
       return;
     }
 
-    const direction = Math.sign(wheelDelta);
+    if (performance.now() < wheelCooldownUntil) {
+      // Let a deliberate direction change reverse immediately instead of
+      // swallowing it with the remaining momentum from the previous gesture.
+      if (direction === wheelLastDirection) {
+        event.preventDefault();
+        wheelCooldownUntil = performance.now() + 360;
+        return;
+      }
+      wheelCooldownUntil = 0;
+    }
+
     const headerHeight = navbar?.getBoundingClientRect().height || 0;
     const sectionLine = headerHeight + 2;
-    let currentIndex = -1;
+    const activeHref = Array.from(navLinks).find((link) => link.classList.contains('active'))?.getAttribute('href');
+    let currentIndex = Array.from(sections).findIndex((section) => `#${section.id}` === activeHref);
 
-    sections.forEach((section, index) => {
-      const rect = section.getBoundingClientRect();
-      if (rect.top <= sectionLine && rect.bottom > sectionLine) currentIndex = index;
-    });
+    // The last section can be taller than the viewport, so at the document
+    // bottom its top may sit below the header line. Trust scroll-spy there;
+    // use geometry only when no navigation item identifies the current page.
+    if (currentIndex < 0) {
+      sections.forEach((section, index) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= sectionLine && rect.bottom > sectionLine) currentIndex = index;
+      });
+    }
 
     if (currentIndex < 0) return;
 
@@ -182,8 +201,9 @@ function initNavbar() {
     const isTallSection = current.scrollHeight > usableHeight + 48;
 
     if (isTallSection) {
-      if (direction > 0 && currentRect.bottom > window.innerHeight + 24) return;
-      if (direction < 0 && currentRect.top < headerHeight - 24) return;
+      const wheelDistance = Math.abs(wheelDelta);
+      if (direction > 0 && currentRect.bottom - wheelDistance > window.innerHeight + 24) return;
+      if (direction < 0 && currentRect.top + wheelDistance < headerHeight - 24) return;
     }
 
     const next = sections[currentIndex + direction];
@@ -202,6 +222,7 @@ function initNavbar() {
       wheelAnimationFrame = 0;
       wheelNavigationActive = false;
       wheelCooldownUntil = performance.now() + 360;
+      wheelLastDirection = direction;
       setActiveLink(next.id);
       if (window.location.hash !== `#${next.id}`) {
         window.history.replaceState(null, '', `#${next.id}`);
