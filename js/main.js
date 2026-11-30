@@ -114,6 +114,10 @@ function initNavbar() {
     setActiveLink(currentId);
   }, { passive: true });
 
+  let wheelAnimationFrame = 0;
+  let wheelNavigationActive = false;
+  let wheelCooldownUntil = 0;
+
   // Handle click on nav links: immediately highlight the clicked link
   navLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
@@ -124,18 +128,104 @@ function initNavbar() {
 
         if (target && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
           event.preventDefault();
+          if (wheelAnimationFrame) cancelAnimationFrame(wheelAnimationFrame);
+          wheelAnimationFrame = 0;
+          wheelNavigationActive = false;
+          wheelCooldownUntil = 0;
           if (window.location.hash !== href) {
             window.history.pushState(null, '', href);
           }
 
           const headerHeight = navbar?.getBoundingClientRect().height || 0;
-          const top = window.scrollY + target.getBoundingClientRect().top - headerHeight - 12;
+          // Place the target's top edge just behind the opaque sticky header.
+          // The previous 12px gap exposed each section's top divider below it.
+          const top = window.scrollY + target.getBoundingClientRect().top - headerHeight + 1;
           const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
           window.scrollTo({ top: Math.max(0, top), behavior });
         }
       }
     });
   });
+
+  // Step through viewport-sized sections on a mouse wheel without CSS snap's
+  // slow settling. Taller sections remain normally scrollable until an edge.
+  window.addEventListener('wheel', (event) => {
+    if (window.innerWidth <= 768 || event.ctrlKey) return;
+    const wheelDelta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+    if (Math.abs(wheelDelta) < 24) return;
+
+    const eventTarget = event.target instanceof Element ? event.target : null;
+    if (eventTarget?.closest('input, textarea, select, [contenteditable="true"], .modal-card, #projectModal, .mobile-menu')) return;
+
+    if (wheelNavigationActive || performance.now() < wheelCooldownUntil) {
+      event.preventDefault();
+      // Treat all momentum events from one physical wheel gesture as one step.
+      wheelCooldownUntil = performance.now() + 360;
+      return;
+    }
+
+    const direction = Math.sign(wheelDelta);
+    const headerHeight = navbar?.getBoundingClientRect().height || 0;
+    const sectionLine = headerHeight + 2;
+    let currentIndex = -1;
+
+    sections.forEach((section, index) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= sectionLine && rect.bottom > sectionLine) currentIndex = index;
+    });
+
+    if (currentIndex < 0) return;
+
+    const current = sections[currentIndex];
+    const currentRect = current.getBoundingClientRect();
+    const usableHeight = Math.max(1, window.innerHeight - headerHeight);
+    const isTallSection = current.scrollHeight > usableHeight + 48;
+
+    if (isTallSection) {
+      if (direction > 0 && currentRect.bottom > window.innerHeight + 24) return;
+      if (direction < 0 && currentRect.top < headerHeight - 24) return;
+    }
+
+    const next = sections[currentIndex + direction];
+    if (!next) return;
+
+    event.preventDefault();
+    wheelNavigationActive = true;
+    const startY = window.scrollY;
+    const nextRect = next.getBoundingClientRect();
+    const endY = Math.max(0, startY + nextRect.top - (next.id === 'home' ? 0 : headerHeight - 1));
+    const startedAt = performance.now();
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
+
+    const finish = () => {
+      window.scrollTo(0, endY);
+      wheelAnimationFrame = 0;
+      wheelNavigationActive = false;
+      wheelCooldownUntil = performance.now() + 360;
+      setActiveLink(next.id);
+      if (window.location.hash !== `#${next.id}`) {
+        window.history.replaceState(null, '', `#${next.id}`);
+      }
+    };
+
+    if (duration === 0) {
+      finish();
+      return;
+    }
+
+    const animate = (now) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      window.scrollTo(0, startY + (endY - startY) * eased);
+      if (progress < 1) {
+        wheelAnimationFrame = requestAnimationFrame(animate);
+      } else {
+        finish();
+      }
+    };
+
+    wheelAnimationFrame = requestAnimationFrame(animate);
+  }, { passive: false });
 
   // Mobile Menu Toggle
   if (mobileToggle && mobileMenu) {
