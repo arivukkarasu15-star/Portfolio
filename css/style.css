@@ -8940,3 +8940,210 @@ html[data-theme="light"] .navbar.scrolled {
     transform: none;
   }
 }
+
+/* Experience cards use a clean stack on narrow screens, without the desktop
+   timeline rail or its markers. */
+@media (max-width: 768px) {
+  #experience .timeline-container {
+    border-left: 0 !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  #experience .timeline-dot {
+    display: none !important;
+  }
+}
+
+/* Skip hover and surface transitions for the two frames used to change theme. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Raise light-theme contrast while keeping its cool gray foundation. */
+html[data-theme="light"] {
+  --bg-primary: #d7dde4;
+  --bg-surface: #e5e9ee;
+  --bg-surface-elevated: #d5dce4;
+  --bg-input: #e7ebf0;
+  --border-color: #aab7c5;
+  --border-subtle: #c0cad5;
+  --border-accent: rgba(0, 119, 182, 0.48);
+  --accent: #0077b6;
+  --accent-hover: #006397;
+  --accent-bg: rgba(0, 119, 182, 0.12);
+  --accent-glow: rgba(0, 119, 182, 0.2);
+  --text-primary: #12243a;
+  --text-secondary: #344b64;
+  --text-muted: #52677f;
+}
+
+html[data-theme="light"] .section-desc,
+html[data-theme="light"] .category-desc,
+html[data-theme="light"] .pcard-desc,
+html[data-theme="light"] .timeline-summary,
+html[data-theme="light"] .resp-item,
+html[data-theme="light"] .skill-focus,
+html[data-theme="light"] .hero-intro,
+html[data-theme="light"] .about-bio-text p {
+  color: #3d536b !important;
+}
+
+html[data-theme="light"] .about-card-box,
+html[data-theme="light"] .skill-category-card,
+html[data-theme="light"] .sub-card,
+html[data-theme="light"] .timeline-card,
+html[data-theme="light"] .contact-card,
+html[data-theme="light"] .channel-card,
+html[data-theme="light"] .highlight-item,
+html[data-theme="light"] .pcard,
+html[data-theme="light"] #projectModal .modal-card {
+  background: linear-gradient(145deg, #edf1f5 0%, #e1e6ec 100%) !important;
+  border-color: #b3bfcc !important;
+  box-shadow: 0 12px 28px rgba(30, 48, 68, 0.16),
+              inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+}
+
+html[data-theme="light"] #skills .skill-category-card {
+  border-top: 2px solid rgba(var(--cat-rgb), 0.78) !important;
+}
+
+html[data-theme="light"] #skills .category-header {
+  border-bottom-color: rgba(77, 98, 121, 0.2);
+}
+
+html[data-theme="light"] #skills .category-icon-box {
+  background: rgba(var(--cat-rgb), 0.2) !important;
+  border-color: rgba(var(--cat-rgb), 0.62) !important;
+  box-shadow: 0 4px 13px rgba(var(--cat-rgb), 0.2);
+}
+
+html[data-theme="light"] .skill-row,
+html[data-theme="light"] .resp-item,
+html[data-theme="light"] .pcard-feature,
+html[data-theme="light"] .pcard-tags,
+html[data-theme="light"] .experience-skills,
+html[data-theme="light"] .modal-feature-item,
+html[data-theme="light"] .project-tech-tags .tech-tag,
+html[data-theme="light"] .experience-skills .tech-tag,
+html[data-theme="light"] #about .education-cards-grid .edu-featured,
+html[data-theme="light"] #projectModal .project-problem-box {
+  background: #dbe2e9 !important;
+  border-color: #bdc8d3 !important;
+}
+
+html[data-theme="light"] .skill-row:hover,
+html[data-theme="light"] .resp-item:hover,
+html[data-theme="light"] .pcard-feature:hover {
+  background: #d2dce6 !important;
+  border-color: #9cabbc !important;
+}
+
+html[data-theme="light"] #projects .pcard-accent {
+  filter: saturate(1.35) brightness(0.82);
+  height: 4px;
+}
+
+html[data-theme="light"] #experience .timeline-item:nth-child(1) .timeline-card {
+  border-top: 2px solid rgba(2, 132, 199, 0.76) !important;
+}
+
+html[data-theme="light"] #experience .timeline-item:nth-child(2) .timeline-card {
+  border-top: 2px solid rgba(5, 150, 120, 0.76) !important;
+}
+
+html[data-theme="light"] .pcard-btn-detail,
+html[data-theme="light"] .pcard-btn-gh,
+html[data-theme="light"] .btn-secondary,
+html[data-theme="light"] .theme-toggle {
+  border-color: #aebbc9 !important;
+  box-shadow: 0 2px 6px rgba(29, 47, 66, 0.1);
+}
+
+html[data-theme="light"] .site-footer {
+  border-top-color: #b7c2ce !important;
+}
+
+/* Make the section colors read clearly against the light gray surfaces. */
+html[data-theme="light"] #skills .skill-category-card:nth-child(1) { --cat-color: #0077b6; --cat-rgb: 0, 119, 182; }
+html[data-theme="light"] #skills .skill-category-card:nth-child(2) { --cat-color: #6254c7; --cat-rgb: 98, 84, 199; }
+html[data-theme="light"] #skills .skill-category-card:nth-child(3) { --cat-color: #008561; --cat-rgb: 0, 133, 97; }
+html[data-theme="light"] #skills .skill-category-card:nth-child(4) { --cat-color: #a66a00; --cat-rgb: 166, 106, 0; }
+
+html[data-theme="light"] #skills .skill-category-card {
+  border: 1px solid rgba(var(--cat-rgb), 0.42) !important;
+  border-top: 4px solid var(--cat-color) !important;
+  box-shadow: 0 12px 28px rgba(30, 48, 68, 0.15),
+              inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+html[data-theme="light"] #skills .skill-category-card::before {
+  display: none;
+}
+
+html[data-theme="light"] #skills .category-icon-box {
+  color: var(--cat-color) !important;
+  background: rgba(var(--cat-rgb), 0.2) !important;
+  border: 1px solid rgba(var(--cat-rgb), 0.58) !important;
+}
+
+html[data-theme="light"] #skills .skill-row {
+  background: rgba(var(--cat-rgb), 0.09) !important;
+  border-color: rgba(var(--cat-rgb), 0.24) !important;
+}
+
+html[data-theme="light"] #skills .skill-row:hover {
+  background: rgba(var(--cat-rgb), 0.16) !important;
+  border-color: rgba(var(--cat-rgb), 0.5) !important;
+}
+
+html[data-theme="light"] #projects .pcard {
+  border-color: color-mix(in srgb, var(--p-color, #0077b6) 48%, #aab7c5) !important;
+  box-shadow: 0 12px 28px rgba(30, 48, 68, 0.16),
+              inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+html[data-theme="light"] #projects .pcard-accent-beam {
+  height: 5px;
+  opacity: 1;
+  box-shadow: 0 1px 8px color-mix(in srgb, var(--p-color, #0077b6) 45%, transparent);
+}
+
+html[data-theme="light"] #experience .timeline-card {
+  border: 1px solid rgba(0, 119, 182, 0.34) !important;
+  border-top: 4px solid #0789c7 !important;
+}
+
+html[data-theme="light"] #experience .timeline-item:nth-child(2) .timeline-card {
+  border-color: rgba(0, 133, 97, 0.34) !important;
+  border-top-color: #07966f !important;
+}
+
+html[data-theme="light"] #experience .timeline-card::before {
+  display: none;
+}
+
+html[data-theme="light"] #experience .resp-item {
+  background: #dce9ef !important;
+  border-color: #b6cedb !important;
+}
+
+html[data-theme="light"] #experience .timeline-item:nth-child(2) .resp-item {
+  background: #dcebe6 !important;
+  border-color: #b3d4c9 !important;
+}
+
+html[data-theme="light"] #experience .timeline-date-badge {
+  color: #075b86 !important;
+  background: #cce9f5 !important;
+  border-color: #82c7e5 !important;
+}
+
+html[data-theme="light"] #experience .timeline-item:nth-child(2) .timeline-date-badge {
+  color: #08654d !important;
+  background: #d1eee3 !important;
+  border-color: #91d2ba !important;
+}

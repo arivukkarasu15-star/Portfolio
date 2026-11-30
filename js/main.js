@@ -15,9 +15,12 @@ function initTheme() {
   const root = document.documentElement;
   const toggle = document.getElementById('themeToggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
+  let themeChangeToken = 0;
 
   function applyTheme(theme, persist = true) {
     const isLight = theme === 'light';
+    const changeToken = ++themeChangeToken;
+    root.classList.add('theme-switching');
     root.dataset.theme = isLight ? 'light' : 'dark';
 
     if (toggle) {
@@ -33,11 +36,15 @@ function initTheme() {
     if (themeColor) themeColor.setAttribute('content', isLight ? '#e2e6eb' : '#090a0f');
     if (persist) {
       try {
-        localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
+        localStorage.setItem('portfolio-theme-v2', isLight ? 'light' : 'dark');
       } catch (_) {
         // The current page still switches themes when storage is unavailable.
       }
     }
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (changeToken === themeChangeToken) root.classList.remove('theme-switching');
+    }));
   }
 
   applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
