@@ -17,7 +17,7 @@ function initTheme() {
   const themeColor = document.querySelector('meta[name="theme-color"]');
   let themeChangeToken = 0;
 
-  function applyTheme(theme, persist = true) {
+  function applyTheme(theme) {
     const isLight = theme === 'light';
     const changeToken = ++themeChangeToken;
     root.classList.add('theme-switching');
@@ -34,20 +34,12 @@ function initTheme() {
     }
 
     if (themeColor) themeColor.setAttribute('content', isLight ? '#e2e6eb' : '#090a0f');
-    if (persist) {
-      try {
-        localStorage.setItem('portfolio-theme-v2', isLight ? 'light' : 'dark');
-      } catch (_) {
-        // The current page still switches themes when storage is unavailable.
-      }
-    }
-
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (changeToken === themeChangeToken) root.classList.remove('theme-switching');
     }));
   }
 
-  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
   toggle?.addEventListener('click', () => {
     applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
   });
@@ -114,11 +106,6 @@ function initNavbar() {
     setActiveLink(currentId);
   }, { passive: true });
 
-  let wheelAnimationFrame = 0;
-  let wheelNavigationActive = false;
-  let wheelCooldownUntil = 0;
-  let wheelLastDirection = 0;
-
   // Handle click on nav links: immediately highlight the clicked link
   navLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
@@ -129,11 +116,6 @@ function initNavbar() {
 
         if (target && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
           event.preventDefault();
-          if (wheelAnimationFrame) cancelAnimationFrame(wheelAnimationFrame);
-          wheelAnimationFrame = 0;
-          wheelNavigationActive = false;
-          wheelCooldownUntil = 0;
-          wheelLastDirection = 0;
           if (window.location.hash !== href) {
             window.history.pushState(null, '', href);
           }
@@ -148,105 +130,6 @@ function initNavbar() {
       }
     });
   });
-
-  // Step through viewport-sized sections on a mouse wheel without CSS snap's
-  // slow settling. Taller sections remain normally scrollable until an edge.
-  window.addEventListener('wheel', (event) => {
-    if (window.innerWidth <= 768 || event.ctrlKey) return;
-    const wheelDelta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-    if (Math.abs(wheelDelta) < 24) return;
-
-    const eventTarget = event.target instanceof Element ? event.target : null;
-    if (eventTarget?.closest('input, textarea, select, [contenteditable="true"], .modal-card, #projectModal, .mobile-menu')) return;
-
-    const direction = Math.sign(wheelDelta);
-    if (wheelNavigationActive) {
-      event.preventDefault();
-      // Treat all momentum events from one physical wheel gesture as one step.
-      wheelCooldownUntil = performance.now() + 360;
-      return;
-    }
-
-    if (performance.now() < wheelCooldownUntil) {
-      // Let a deliberate direction change reverse immediately instead of
-      // swallowing it with the remaining momentum from the previous gesture.
-      if (direction === wheelLastDirection) {
-        event.preventDefault();
-        wheelCooldownUntil = performance.now() + 360;
-        return;
-      }
-      wheelCooldownUntil = 0;
-    }
-
-    const headerHeight = navbar?.getBoundingClientRect().height || 0;
-    const sectionLine = headerHeight + 2;
-    const activeHref = Array.from(navLinks).find((link) => link.classList.contains('active'))?.getAttribute('href');
-    let currentIndex = Array.from(sections).findIndex((section) => `#${section.id}` === activeHref);
-
-    // The last section can be taller than the viewport, so at the document
-    // bottom its top may sit below the header line. Trust scroll-spy there;
-    // use geometry only when no navigation item identifies the current page.
-    if (currentIndex < 0) {
-      sections.forEach((section, index) => {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= sectionLine && rect.bottom > sectionLine) currentIndex = index;
-      });
-    }
-
-    if (currentIndex < 0) return;
-
-    const current = sections[currentIndex];
-    const currentRect = current.getBoundingClientRect();
-    const usableHeight = Math.max(1, window.innerHeight - headerHeight);
-    const isTallSection = current.scrollHeight > usableHeight + 48;
-
-    if (isTallSection) {
-      const wheelDistance = Math.abs(wheelDelta);
-      if (direction > 0 && currentRect.bottom - wheelDistance > window.innerHeight + 24) return;
-      if (direction < 0 && currentRect.top + wheelDistance < headerHeight - 24) return;
-    }
-
-    const next = sections[currentIndex + direction];
-    if (!next) return;
-
-    event.preventDefault();
-    wheelNavigationActive = true;
-    const startY = window.scrollY;
-    const nextRect = next.getBoundingClientRect();
-    const endY = Math.max(0, startY + nextRect.top - (next.id === 'home' ? 0 : headerHeight - 1));
-    const startedAt = performance.now();
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
-
-    const finish = () => {
-      window.scrollTo(0, endY);
-      wheelAnimationFrame = 0;
-      wheelNavigationActive = false;
-      wheelCooldownUntil = performance.now() + 360;
-      wheelLastDirection = direction;
-      setActiveLink(next.id);
-      if (window.location.hash !== `#${next.id}`) {
-        window.history.replaceState(null, '', `#${next.id}`);
-      }
-    };
-
-    if (duration === 0) {
-      finish();
-      return;
-    }
-
-    const animate = (now) => {
-      const progress = Math.min(1, (now - startedAt) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      window.scrollTo(0, startY + (endY - startY) * eased);
-      if (progress < 1) {
-        wheelAnimationFrame = requestAnimationFrame(animate);
-      } else {
-        finish();
-      }
-    };
-
-    wheelAnimationFrame = requestAnimationFrame(animate);
-  }, { passive: false });
 
   // Mobile Menu Toggle
   if (mobileToggle && mobileMenu) {
